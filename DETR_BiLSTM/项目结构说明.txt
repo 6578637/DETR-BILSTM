@@ -1,0 +1,138 @@
+# DETR_BiLSTM 项目结构说明
+
+## 项目概述
+这是一个车辆检测与行为分析系统，结合了计算机视觉和深度学习技术。项目包含两个核心部分：
+1. **车辆检测**：使用DETR或YOLO模型检测视频中的车辆
+2. **行为分类**：使用BiLSTM+Transformer模型对车辆轨迹进行分类，识别危险驾驶行为
+
+## 目录结构说明
+
+### 📁 DETR_BiLSTM/ (项目根目录)
+- **README.md** - 环境配置说明，包含conda环境创建和依赖安装指南
+
+### 📁 DETR_MODEL/ (DETR检测模型)
+- **config.py** - DETR模型配置（车辆检测，2个类别：背景+车辆）
+- **model.py** - DETR模型实现（基于ResNet50骨干网络）
+- **train.py** - DETR模型训练脚本
+- **inference.py** - DETR模型推理脚本
+- **dataset.py** - 数据集处理
+- **loss.py** - 损失函数定义
+
+### 📁 BiLSTM_TRS_MODEL/ (BiLSTM/LSTM行为分类模型)
+- **train_BiLSTM.py** - BiLSTM+Transformer模型训练脚本（车辆行为分类）
+- **train_LSTM.py** - LSTM模型训练脚本
+- **inference_BiLSTM.py** - BiLSTM模型推理脚本
+- **inference_LSTM.py** - LSTM模型推理脚本
+- **general_train.py** - 通用训练脚本
+- **V2.py** - 模型版本2实现
+
+### 📁 extract/ (数据提取)
+- **extraction_construction_vehicle_behavior_dataset.py** - 使用YOLO从视频中提取车辆轨迹数据
+
+### 📁 inference/ (推理脚本)
+- **normal_yolo_inference.py** - 标准YOLO推理（已修改适配本地环境）
+- **traffic_yolo_inference.py** - 交通场景YOLO推理
+- **vit_yolo_traffic_inference.py** - Vision Transformer + YOLO推理
+- **simple_yolo_demo.py** - 简单YOLO演示脚本
+- **detected_v1/** - 检测结果输出目录
+
+### 📁 train/ (训练脚本)
+- **train_yolo.py** - YOLO模型训练
+- **train_vit_yolo.py** - Vision Transformer + YOLO训练
+
+### 📁 Products/ (演示文件)
+- **V1_demo.py** - 版本1演示（集成YOLO检测和LSTM行为分析）
+- **V2_demo.py** - 版本2演示（多线程实时检测和轨迹可视化）
+
+### 📁 test_videos/ (测试视频)
+- **v1.mp4, v2.mp4, v3.mp4** - MP4格式测试视频
+- **v4.mov, v5.mov, v6.mov** - MOV格式测试视频
+
+### 📁 papers/ (相关论文)
+- **开题报告.docx** - 项目开题报告
+- **BiLSTM.pdf** - BiLSTM相关论文
+- **detr.pdf** - DETR相关论文
+
+## 模型文件说明
+
+### 📁 tempmodel/ (预训练模型目录)
+
+#### 🔹 检测模型
+- **yolo11n.pt** - YOLOv11 Nano版本（轻量级检测模型）
+- **yolo11m.pt** - YOLOv11 Medium版本（中等规模检测模型）
+- **yolo26n.pt** - YOLOv26 Nano版本
+- **yolov8n.pt** - YOLOv8 Nano版本
+- **DETRX.pt** - DETR检测模型（基于Transformer的检测器）
+
+#### 🔹 行为分类模型
+- **best_Bi_LSTM_model.pth** - 训练好的BiLSTM+Transformer模型（车辆行为分类）
+  - 输入：车辆轨迹序列（7维特征）
+  - 输出：3类行为（0:正常, 1:鲁莽驾驶, 2:事故）
+  - 架构：BiLSTM + Transformer编码器
+
+## 数据流程
+
+### 1. 数据提取流程
+```
+视频输入 → YOLO车辆检测 → 车辆追踪 → 轨迹提取 → JSON格式存储
+```
+
+### 2. 行为分类流程
+```
+轨迹数据 → 特征提取 → BiLSTM+Transformer模型 → 行为分类
+```
+
+### 3. 完整系统流程
+```
+视频输入 → 车辆检测(DETR/YOLO) → 轨迹提取 → 行为分类(BiLSTM) → 结果输出
+```
+
+## 模型对应关系表
+
+| 模型文件 | 类型 | 用途 | 输入 | 输出 |
+|---------|------|------|------|------|
+| yolo11n.pt | 检测模型 | 车辆检测 | 视频帧 | 边界框、类别、置信度 |
+| DETRX.pt | 检测模型 | 车辆检测 | 视频帧 | 边界框、类别、置信度 |
+| best_Bi_LSTM_model.pth | 分类模型 | 行为分析 | 轨迹序列 | 行为类别(0/1/2) |
+
+## 行为分类类别
+- **0: Normal (正常驾驶)** - 车辆正常行驶
+- **1: Rash (鲁莽驾驶)** - 急加速、急刹车、频繁变道等危险行为
+- **2: Accident (事故)** - 碰撞、翻车等事故状态
+
+## 技术栈
+- **深度学习框架**: PyTorch
+- **计算机视觉库**: OpenCV, Ultralytics YOLO
+- **数据处理**: NumPy, Pandas, scikit-learn
+- **可视化**: Matplotlib
+- **多线程处理**: threading, Queue
+
+## 快速开始指南
+
+### 1. 环境配置
+```bash
+conda create -n car_detection python=3.11
+conda activate car_detection
+pip install torch torchvision ultralytics tqdm timm albumentations wandb scipy
+```
+
+### 2. 运行检测演示
+```bash
+cd DETR_BiLSTM/inference
+python normal_yolo_inference.py
+# 选择模式1（实时显示）
+```
+
+### 3. 运行完整演示
+```bash
+cd DETR_BiLSTM/Products
+python V1_demo.py  # 或 V2_demo.py
+```
+
+## 注意事项
+1. 路径问题：部分脚本中的路径为硬编码，可能需要根据实际环境修改
+2. 依赖版本：确保安装正确版本的PyTorch和Ultralytics
+3. 硬件要求：GPU加速可显著提升处理速度
+4. 视频格式：支持MP4、MOV等常见视频格式
+
+

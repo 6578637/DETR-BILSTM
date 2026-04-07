@@ -1,0 +1,319 @@
+# 基于DETR-BiLSTM的交通事故判定系统Web端开发需求清单
+
+## 项目概述
+基于现有的DETR-BiLSTM交通事故判定系统，开发一个Web端前后端分离的网站，提供用户注册登录、视频上传、事故检测、结果查看和历史记录等功能。
+
+## 技术栈建议
+### 前端
+- 框架：React.js 或 Vue.js
+- UI组件库：Ant Design 或 Element UI
+- 状态管理：Redux 或 Vuex
+- HTTP客户端：Axios
+- 视频播放器：Video.js 或 Plyr
+
+### 后端
+- 框架：Python Flask 或 FastAPI
+- 数据库：MySQL
+- ORM：SQLAlchemy
+- 文件存储：本地文件系统（后续可扩展为云存储）
+- 任务队列：Celery + Redis（用于异步视频处理）
+- 身份验证：JWT（JSON Web Token）
+
+### 视频处理模块
+- 复用现有的DETR_BiLSTM/Products/V2_demo.py代码
+- 封装为独立的Python模块
+- 支持异步处理
+
+## 功能需求
+
+### 1. 用户认证模块
+#### 1.1 用户注册
+- 用户名（唯一）
+- 邮箱（唯一）
+- 密码（加密存储）
+- 确认密码
+- 注册时间
+- 用户角色（普通用户/管理员）
+
+#### 1.2 用户登录
+- 用户名/邮箱登录
+- 密码验证
+- JWT令牌生成
+- 记住登录状态
+
+#### 1.3 用户管理
+- 个人信息查看/编辑
+- 密码修改
+- 头像上传
+- 账户注销
+
+### 2. 视频上传与检测模块
+#### 2.1 视频上传
+- 支持常见视频格式（MP4, MOV, AVI, MKV）
+- 文件大小限制（如最大500MB）
+- 上传进度显示
+- 断点续传（可选）
+
+#### 2.2 视频检测
+- 调用后端DETR-BiLSTM检测模块
+- 异步处理（Celery任务队列）
+- 处理状态实时更新
+- 处理结果存储
+
+#### 2.3 检测结果展示
+- 原始视频播放
+- 检测后视频播放（带检测框和ACCIDENT标注）
+- 检测统计信息
+  - 检测车辆总数
+  - 异常行为车辆数量
+  - 检测置信度
+  - 处理时间
+- 关键帧截图展示
+
+### 3. 历史记录模块
+#### 3.1 检测历史列表
+- 按时间倒序排列
+- 分页显示
+- 搜索功能（按文件名、日期）
+- 筛选功能（按检测状态）
+
+#### 3.2 检测详情查看
+- 视频信息（文件名、大小、时长、上传时间）
+- 检测状态（待处理、处理中、已完成、失败）
+- 检测结果详情
+- 下载检测后视频
+
+### 4. 系统管理模块（管理员功能）
+#### 4.1 用户管理
+- 用户列表查看
+- 用户信息编辑
+- 用户禁用/启用
+- 用户删除
+
+#### 4.2 系统监控
+- 当前处理任务数
+- 系统资源使用情况
+- 处理队列状态
+- 错误日志查看
+
+#### 4.3 模型管理
+- 检测模型切换
+- 模型版本管理
+- 模型性能监控
+
+## 数据库设计
+
+### 用户表 (users)
+- id: INT, 主键, 自增
+- username: VARCHAR(50), 唯一, 非空
+- email: VARCHAR(100), 唯一, 非空
+- password_hash: VARCHAR(255), 非空
+- avatar_url: VARCHAR(255)
+- role: ENUM('user', 'admin'), 默认'user'
+- created_at: DATETIME
+- updated_at: DATETIME
+- is_active: BOOLEAN, 默认true
+
+### 视频检测任务表 (detection_tasks)
+- id: INT, 主键, 自增
+- user_id: INT, 外键(users.id)
+- original_filename: VARCHAR(255)
+- original_filepath: VARCHAR(500)
+- processed_filepath: VARCHAR(500)
+- file_size: BIGINT
+- duration: FLOAT
+- status: ENUM('pending', 'processing', 'completed', 'failed')
+- detection_result: JSON
+  - vehicle_count: INT
+  - abnormal_vehicle_count: INT
+  - confidence_scores: JSON
+  - processing_time: FLOAT
+  - detected_vehicles: JSON
+- created_at: DATETIME
+- started_at: DATETIME
+- completed_at: DATETIME
+- error_message: TEXT
+
+### 检测历史表 (detection_history)
+- id: INT, 主键, 自增
+- task_id: INT, 外键(detection_tasks.id)
+- user_id: INT, 外键(users.id)
+- action: VARCHAR(50)  # 'upload', 'process', 'view', 'download'
+- details: JSON
+- created_at: DATETIME
+
+## API接口设计
+
+### 认证相关
+- POST /api/auth/register - 用户注册
+- POST /api/auth/login - 用户登录
+- POST /api/auth/logout - 用户登出
+- GET /api/auth/profile - 获取用户信息
+- PUT /api/auth/profile - 更新用户信息
+- PUT /api/auth/password - 修改密码
+
+### 视频检测相关
+- POST /api/videos/upload - 上传视频文件
+- GET /api/videos - 获取视频列表
+- GET /api/videos/{id} - 获取视频详情
+- GET /api/videos/{id}/status - 获取处理状态
+- GET /api/videos/{id}/result - 获取检测结果
+- DELETE /api/videos/{id} - 删除视频
+
+### 历史记录相关
+- GET /api/history - 获取检测历史
+- GET /api/history/{id} - 获取历史详情
+
+### 系统管理相关（管理员）
+- GET /api/admin/users - 获取用户列表
+- PUT /api/admin/users/{id} - 更新用户信息
+- DELETE /api/admin/users/{id} - 删除用户
+- GET /api/admin/tasks - 获取所有任务
+- GET /api/admin/stats - 获取系统统计
+
+## 页面设计
+
+### 1. 登录/注册页面
+- 简洁的表单设计
+- 响应式布局
+- 表单验证
+
+### 2. 首页/仪表板
+- 欢迎信息
+- 快速上传区域
+- 最近检测历史
+- 系统统计概览
+
+### 3. 视频上传页面
+- 拖拽上传区域
+- 文件选择按钮
+- 上传进度条
+- 已上传文件列表
+
+### 4. 检测结果页面
+- 视频播放器区域
+- 检测统计信息面板
+- 关键帧展示
+- 下载按钮
+
+### 5. 历史记录页面
+- 历史记录表格
+- 搜索和筛选功能
+- 分页控件
+- 批量操作
+
+### 6. 个人中心页面
+- 个人信息表单
+- 头像上传
+- 密码修改
+- 账户设置
+
+### 7. 管理员后台
+- 用户管理表格
+- 系统监控面板
+- 任务队列管理
+- 系统设置
+
+## 非功能需求
+
+### 性能要求
+- 视频上传响应时间 < 5秒
+- 视频处理时间取决于视频长度（实时显示进度）
+- 页面加载时间 < 3秒
+- 支持并发用户数 > 100
+
+### 安全性要求
+- 密码加密存储（bcrypt）
+- JWT令牌验证
+- 文件上传安全验证
+- SQL注入防护
+- XSS攻击防护
+- CSRF防护
+
+### 可用性要求
+- 响应式设计，支持PC和移动端
+- 友好的错误提示
+- 操作引导和帮助文档
+- 多语言支持（中英文）
+
+### 可维护性要求
+- 代码规范统一
+- 详细的注释文档
+- 单元测试覆盖
+- 日志记录系统
+
+## 部署架构
+
+### 开发环境
+- 前端开发服务器
+- 后端开发服务器
+- 本地MySQL数据库
+- 本地Redis服务
+
+### 生产环境
+- Nginx反向代理
+- 前端静态文件服务
+- 后端应用服务器（Gunicorn + Flask/FastAPI）
+- MySQL数据库集群
+- Redis缓存集群
+- Celery Worker集群
+- 文件存储服务器
+
+## 开发计划
+
+### 第一阶段：基础框架搭建（2周）
+- 项目初始化
+- 数据库设计
+- 用户认证模块
+- 基础API开发
+
+### 第二阶段：核心功能开发（3周）
+- 视频上传模块
+- 视频检测模块集成
+- 前端页面开发
+- 异步任务处理
+
+### 第三阶段：功能完善（2周）
+- 历史记录模块
+- 个人中心
+- 管理员功能
+- 系统优化
+
+### 第四阶段：测试部署（1周）
+- 单元测试
+- 集成测试
+- 性能测试
+- 生产环境部署
+
+## 风险评估
+
+### 技术风险
+- 视频处理性能问题
+- 大文件上传稳定性
+- 模型兼容性问题
+
+### 应对措施
+- 实施分片上传
+- 使用消息队列异步处理
+- 提供多种模型选择
+- 完善的错误处理和重试机制
+
+## 后续扩展
+
+### 功能扩展
+- 实时视频流检测
+- 多模型对比分析
+- 检测报告生成（PDF）
+- 移动端APP
+- API开放平台
+
+### 技术扩展
+- 容器化部署（Docker）
+- 微服务架构
+- 云原生部署（Kubernetes）
+- AI模型在线训练
+
+---
+*文档版本：v1.0*
+*创建日期：2026年3月17日*
+*最后更新：2026年3月17日*

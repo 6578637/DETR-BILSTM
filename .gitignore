@@ -1,0 +1,132 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Virtual environments
+.env
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# 数据集和模型文件 - 大文件，不应提交
+# DETR数据集
+DETR_BiLSTM/DETR_MODEL/data/
+DETR_BiLSTM/DETR_MODEL/outputs/
+DETR_BiLSTM/DETR_MODEL/results/
+
+# 模型文件
+tempmodel/
+DETR_BiLSTM/tempmodel/
+web-accident/model/
+*.pth
+*.pt
+*.h5
+*.onnx
+*.pb
+
+# 测试视频
+DETR_BiLSTM/test_videos/
+
+# Web应用上传和处理文件
+web-accident/backend/uploads/
+web-accident/backend/processed/
+web-accident/backend/static/processed/
+web-accident/backend/static/avatars/
+
+# 训练数据图表
+识别模型训练数据图/
+
+# 大文件
+*.zip
+*.tar.gz
+*.7z
+
+# 日志文件
+*.log
+logs/
+
+# 数据库文件
+*.db
+*.sqlite
+*.sqlite3
+
+# 配置文件（包含敏感信息）
+config.yaml
+config.json
+secrets.json
+
+# Node.js
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+package-lock.json
+yarn.lock
+
+# 前端构建
+web-accident/frontend/dist/
+web-accident/frontend/.env.local
+web-accident/frontend/.env.*.local
+
+# Python检查点
+.ipynb_checkpoints
+
+# Jupyter Notebook
+*.ipynb_checkpoints
+
+# 临时文件
+temp/
+tmp/
+*.tmp
+*.temp
+
+# 备份文件
+*.bak
+*.backup
+*.old
+
+# 系统文件
+desktop.ini
+
+# 项目特定文件
+识别模型训练数据图.zip
+nodejs-installer.msi

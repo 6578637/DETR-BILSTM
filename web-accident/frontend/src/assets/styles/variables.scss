@@ -1,0 +1,93 @@
+// Color variables
+$primary-color: #409eff;
+$primary-light: #66b1ff;
+$primary-dark: #337ecc;
+
+$success-color: #67c23a;
+$success-light: #85ce61;
+$success-dark: #529b2e;
+
+$warning-color: #e6a23c;
+$warning-light: #ebb563;
+$warning-dark: #b88230;
+
+$danger-color: #f56c6c;
+$danger-light: #f78989;
+$danger-dark: #c45656;
+
+$info-color: #909399;
+$info-light: #a6a9ad;
+$info-dark: #73767a;
+
+// Text colors
+$text-primary: #303133;
+$text-regular: #606266;
+$text-secondary: #909399;
+$text-placeholder: #c0c4cc;
+
+// Border colors
+$border-base: #dcdfe6;
+$border-light: #e4e7ed;
+$border-lighter: #ebeef5;
+$border-extra-light: #f2f6fc;
+
+// Background colors
+$bg-color: #f5f7fa;
+$bg-light: #fafafa;
+$bg-lighter: #fefefe;
+
+// Shadow
+$shadow-base: 0 2px 4px rgba(0, 0, 0, 0.12), 0 0 6px rgba(0, 0, 0, 0.04);
+$shadow-light: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
+$shadow-dark: 0 2px 12px 0 rgba(0, 0, 0, 0.2);
+
+// Border radius
+$border-radius-base: 4px;
+$border-radius-small: 2px;
+$border-radius-round: 20px;
+$border-radius-circle: 50%;
+
+// Font sizes
+$font-size-extra-large: 20px;
+$font-size-large: 18px;
+$font-size-medium: 16px;
+$font-size-base: 14px;
+$font-size-small: 13px;
+$font-size-extra-small: 12px;
+
+// Font weights
+$font-weight-primary: 500;
+$font-weight-secondary: 100;
+
+// Line heights
+$line-height-primary: 24px;
+$line-height-secondary: 16px;
+
+// Spacing
+$spacing-base: 8px;
+$spacing-small: 4px;
+$spacing-large: 12px;
+$spacing-extra-large: 16px;
+
+// Z-index
+$z-index-normal: 1;
+$z-index-top: 1000;
+$z-index-popper: 2000;
+
+// Breakpoints
+$breakpoint-xs: 480px;
+$breakpoint-sm: 768px;
+$breakpoint-md: 992px;
+$breakpoint-lg: 1200px;
+$breakpoint-xl: 1920px;
+
+// Animation
+$transition-duration: 0.3s;
+$transition-duration-fast: 0.2s;
+$transition-function: ease-in-out;
+
+// Gradient
+$gradient-primary: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+$gradient-success: linear-gradient(135deg, #56ab2f 0%, #a8e063 100%);
+$gradient-warning: linear-gradient(135deg, #f7971e 0%, #ffd200 100%);
+$gradient-danger: linear-gradient(135deg, #ff416c 0%, #ff4b2b 100%);
